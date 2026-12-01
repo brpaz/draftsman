@@ -47,6 +47,12 @@
       "matchDatasources": ["golang-version", "docker"],
       "matchPackageNames": ["go", "golang"],
       "groupName": "go version"
+    },
+    {
+      "description": "Digest updates have no release timestamp, which keeps minimumReleaseAge pending",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
+      "minimumReleaseAge": null
     }
   ],
   "prConcurrentLimit": 5,
