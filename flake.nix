@@ -22,7 +22,7 @@
 
           src = ./.;
 
-          vendorHash = "sha256-q5snd8/9P0jgWcUbDmli5+XDXDP7sI1hBpmF1J11OWo=";
+          vendorHash = "sha256-UAOY4jeAeSVo3hEjrwjm02OQbaW/vPzvOrSu3xvzx4M=";
 
           subPackages = ["cmd/draftsman"];
 
