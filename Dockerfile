@@ -89,7 +89,7 @@ ARG UID=1000
 RUN addgroup -g ${GID} -S appgroup && \
   adduser -u ${UID} -S appuser -G appgroup
 
-RUN apk --no-cache add ca-certificates curl
+RUN apk --no-cache add ca-certificates curl git
 
 COPY --from=builder /build/app /usr/local/bin/draftsman
 
