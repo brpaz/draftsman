@@ -220,7 +220,7 @@ The root template value is a `Plan`. `{{.Packages}}`, `{{.Sections}}`, and `{{.E
 | `{{.Entries}}[].AuthorRef.ProfileURL` | string | The linked account's profile URL. |
 | `{{.Entries}}[].PR` | `*PRReference` | `nil` when no PR was resolved — guard with `{{if .PR}}`. |
 | `{{.Entries}}[].PR.Number` | int | Resolved PR number. |
-| `{{.Entries}}[].PR.Link` | string | Resolved PR URL. Empty when the number came from GitHub's `(#N)` squash-merge title extraction, which carries no URL — guard with `{{if .PR.Link}}` before linking it (see the built-in default template's `{{if .PR.Link}}...{{else}}#{{.PR.Number}}{{end}}` pattern). Populated for Gitea/Forgejo's `Reviewed-on:` trailer extraction and GitHub/GitLab's API fallback. |
+| `{{.Entries}}[].PR.Link` | string | Resolved PR URL. Empty for a `(#N)` reference when no backend is configured, and on GitLab — guard with `{{if .PR.Link}}` before linking it (see the built-in default template's `{{if .PR.Link}}...{{else}}#{{.PR.Number}}{{end}}` pattern). |
 | `{{.Entries}}[].CommitURL` | string | Link to the commit on the backend's web UI. Empty when no `--backend`/`--repo` was configured (e.g. `preview` without those flags) — guard with `{{if .CommitURL}}` (see the built-in default template's pattern). |
 
 ## `footer`

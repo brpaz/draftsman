@@ -29,6 +29,10 @@ func (f *fakeBackend) UpsertDraft(context.Context, backend.UpsertDraftRequest) e
 func (f *fakeBackend) Publish(context.Context, string) error                         { return nil }
 func (f *fakeBackend) CommitURL(sha string) string                                   { return "https://example.com/commit/" + sha }
 
+func (f *fakeBackend) PRURL(number int) string {
+	return fmt.Sprintf("https://example.com/pull/%d", number)
+}
+
 func (f *fakeBackend) CompareURL(from, to string) string {
 	return "https://example.com/compare/" + from + "..." + to
 }
@@ -563,6 +567,16 @@ func TestCompute_AnyConventionalType_BumpsAtLeastPatch(t *testing.T) {
 			require.Equal(t, "1.0.1", plan.SuggestedVersion, "%s warrants a patch release", typ)
 		})
 	}
+}
+
+func TestCompute_LinksTextExtractedPRReferenceThroughBackend(t *testing.T) {
+	dir := newRepo(t)
+	commitMessage(t, dir, "feat: add login page (#123)", 0)
+
+	plan, err := engine.Compute(context.Background(), dir, config.Default(), &fakeBackend{})
+	require.NoError(t, err)
+
+	require.Contains(t, plan.Rendered, "- add login page ([#123](https://example.com/pull/123))")
 }
 
 func TestCompute_AttachesPRReferenceFromCommitText(t *testing.T) {

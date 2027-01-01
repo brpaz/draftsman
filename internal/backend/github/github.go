@@ -190,6 +190,11 @@ func (c *Client) GitRemoteURL() string {
 	return backend.FormatGitRemoteURL("https://github.com", "x-access-token", c.token, c.owner+"/"+c.repo)
 }
 
+// PRURL implements backend.Backend.
+func (c *Client) PRURL(number int) string {
+	return fmt.Sprintf("https://github.com/%s/%s/pull/%d", c.owner, c.repo, number)
+}
+
 // CompareURL implements backend.Backend.
 func (c *Client) CompareURL(from, to string) string {
 	return fmt.Sprintf("https://github.com/%s/%s/compare/%s...%s", c.owner, c.repo, from, to)

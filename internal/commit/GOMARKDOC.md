@@ -19,7 +19,7 @@ Package commit parses Conventional Commit messages.
 
 
 <a name="HasSkipChangelogTag"></a>
-## func [HasSkipChangelogTag](<https://github.com/brpaz/draftsman/blob/main/internal/commit/commit.go#L101>)
+## func [HasSkipChangelogTag](<https://github.com/brpaz/draftsman/blob/main/internal/commit/commit.go#L100>)
 
 ```go
 func HasSkipChangelogTag(message string) bool
@@ -28,7 +28,7 @@ func HasSkipChangelogTag(message string) bool
 HasSkipChangelogTag reports whether message contains a "\[skip changelog\]" tag, case\-insensitive and anywhere in the message text — the same "\[skip ci\]"\-style convention CI systems use, so it works in a single\-line "git commit \-m" without needing a footer trailer. This is a fixed, non\-configurable literal, unlike cfg.SkipChangelogTrailer's footer key.
 
 <a name="Trailers"></a>
-## func [Trailers](<https://github.com/brpaz/draftsman/blob/main/internal/commit/commit.go#L109>)
+## func [Trailers](<https://github.com/brpaz/draftsman/blob/main/internal/commit/commit.go#L108>)
 
 ```go
 func Trailers(message string) map[string]string
@@ -37,9 +37,9 @@ func Trailers(message string) map[string]string
 Trailers returns the git\-trailer\-style footer of a commit message — the contiguous block of "Key: value" lines at the very end, after the last blank line. The header line is never treated as a trailer, even for a single\-line message that happens to contain a colon.
 
 <a name="PRReference"></a>
-## type [PRReference](<https://github.com/brpaz/draftsman/blob/main/internal/commit/commit.go#L60-L63>)
+## type [PRReference](<https://github.com/brpaz/draftsman/blob/main/internal/commit/commit.go#L59-L62>)
 
-PRReference is a pull/merge request number resolved directly from commit message text \(see ADR\-0001\). Link is only populated when the text itself carried a full URL \(Gitea/Forgejo's "Reviewed\-on:" trailer\) — GitHub's "\(\#N\)" squash suffix carries no URL, so Link stays empty for that form; a canonical link for it comes from the live API lookup \(ticket 08\), not from guessing a URL out of thin air here.
+PRReference is a pull/merge request number resolved directly from commit message text \(see ADR\-0001\). Link is only populated when the text itself carried a full URL \(Gitea/Forgejo's "Reviewed\-on:" trailer\) — GitHub's "\(\#N\)" squash suffix carries no URL, so Link stays empty for that form and the caller builds it from the backend's repo coordinates.
 
 ```go
 type PRReference struct {
@@ -49,7 +49,7 @@ type PRReference struct {
 ```
 
 <a name="ExtractPRReference"></a>
-### func [ExtractPRReference](<https://github.com/brpaz/draftsman/blob/main/internal/commit/commit.go#L75>)
+### func [ExtractPRReference](<https://github.com/brpaz/draftsman/blob/main/internal/commit/commit.go#L74>)
 
 ```go
 func ExtractPRReference(message string) (PRReference, bool)

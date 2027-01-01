@@ -16,6 +16,7 @@ Package forgejo implements backend.Backend against the Forgejo REST API \(api/v1
   - [func \(c \*Client\) CompareURL\(from, to string\) string](<#Client.CompareURL>)
   - [func \(c \*Client\) CreateRelease\(ctx context.Context, tag, releaseNameArg, body string\) error](<#Client.CreateRelease>)
   - [func \(c \*Client\) GitRemoteURL\(\) string](<#Client.GitRemoteURL>)
+  - [func \(c \*Client\) PRURL\(number int\) string](<#Client.PRURL>)
   - [func \(c \*Client\) Publish\(ctx context.Context, tag string\) error](<#Client.Publish>)
   - [func \(c \*Client\) ResolveAuthor\(\_ context.Context, \_ string\) \(backend.AuthorReference, bool, error\)](<#Client.ResolveAuthor>)
   - [func \(c \*Client\) ResolvePR\(\_ context.Context, \_ string\) \(commit.PRReference, bool, error\)](<#Client.ResolvePR>)
@@ -53,7 +54,7 @@ func (c *Client) CommitURL(sha string) string
 CommitURL implements backend.Backend, using baseURL as the instance's web root \(same host as the API, just without the "/api/v1" prefix\).
 
 <a name="Client.CompareURL"></a>
-### func \(\*Client\) [CompareURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L110>)
+### func \(\*Client\) [CompareURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L115>)
 
 ```go
 func (c *Client) CompareURL(from, to string) string
@@ -62,7 +63,7 @@ func (c *Client) CompareURL(from, to string) string
 CompareURL implements backend.Backend.
 
 <a name="Client.CreateRelease"></a>
-### func \(\*Client\) [CreateRelease](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L258>)
+### func \(\*Client\) [CreateRelease](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L263>)
 
 ```go
 func (c *Client) CreateRelease(ctx context.Context, tag, releaseNameArg, body string) error
@@ -71,13 +72,22 @@ func (c *Client) CreateRelease(ctx context.Context, tag, releaseNameArg, body st
 CreateRelease implements backend.Backend.
 
 <a name="Client.GitRemoteURL"></a>
-### func \(\*Client\) [GitRemoteURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L116>)
+### func \(\*Client\) [GitRemoteURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L121>)
 
 ```go
 func (c *Client) GitRemoteURL() string
 ```
 
 GitRemoteURL implements backend.Backend. "oauth2" is the placeholder username Forgejo \(a Gitea fork\) documents for token\-based HTTPS auth.
+
+<a name="Client.PRURL"></a>
+### func \(\*Client\) [PRURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L110>)
+
+```go
+func (c *Client) PRURL(number int) string
+```
+
+PRURL implements backend.Backend.
 
 <a name="Client.Publish"></a>
 ### func \(\*Client\) [Publish](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L78>)
@@ -89,7 +99,7 @@ func (c *Client) Publish(ctx context.Context, tag string) error
 Publish implements backend.Backend: flips the draft release matching tag to published. As with GitHub/Gitea, the underlying git tag doesn't exist until this point; leaving target\_commitish unset in the PATCH means Forgejo keeps whatever was set at draft\-creation time \(also left unset, which resolves to the default branch\), so publish always tags the default branch's current state rather than a stale commitish.
 
 <a name="Client.ResolveAuthor"></a>
-### func \(\*Client\) [ResolveAuthor](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L298>)
+### func \(\*Client\) [ResolveAuthor](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L303>)
 
 ```go
 func (c *Client) ResolveAuthor(_ context.Context, _ string) (backend.AuthorReference, bool, error)
@@ -116,7 +126,7 @@ func (c *Client) UpsertDraft(ctx context.Context, req backend.UpsertDraftRequest
 UpsertDraft implements backend.Backend.
 
 <a name="Client.UpsertReleasePR"></a>
-### func \(\*Client\) [UpsertReleasePR](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L129>)
+### func \(\*Client\) [UpsertReleasePR](<https://github.com/brpaz/draftsman/blob/main/internal/backend/forgejo/forgejo.go#L134>)
 
 ```go
 func (c *Client) UpsertReleasePR(ctx context.Context, req backend.UpsertReleasePRRequest) (backend.ReleasePR, error)

@@ -35,6 +35,7 @@ func (f *fakeBackend) UpsertDraft(_ context.Context, req backend.UpsertDraftRequ
 }
 func (f *fakeBackend) Publish(context.Context, string) error { return nil }
 func (f *fakeBackend) CommitURL(string) string               { return "" }
+func (f *fakeBackend) PRURL(int) string                      { return "" }
 func (f *fakeBackend) CompareURL(string, string) string      { return "" }
 func (f *fakeBackend) ResolveAuthor(context.Context, string) (backend.AuthorReference, bool, error) {
 	return backend.AuthorReference{}, false, nil

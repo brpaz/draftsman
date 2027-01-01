@@ -19,6 +19,7 @@ Unlike GitHub/Gitea/Forgejo, this means the underlying git tag is created as soo
   - [func \(c \*Client\) CompareURL\(from, to string\) string](<#Client.CompareURL>)
   - [func \(c \*Client\) CreateRelease\(context.Context, string, string, string\) error](<#Client.CreateRelease>)
   - [func \(c \*Client\) GitRemoteURL\(\) string](<#Client.GitRemoteURL>)
+  - [func \(c \*Client\) PRURL\(int\) string](<#Client.PRURL>)
   - [func \(c \*Client\) Publish\(ctx context.Context, tag string\) error](<#Client.Publish>)
   - [func \(c \*Client\) ResolveAuthor\(\_ context.Context, \_ string\) \(backend.AuthorReference, bool, error\)](<#Client.ResolveAuthor>)
   - [func \(c \*Client\) ResolvePR\(ctx context.Context, sha string\) \(commit.PRReference, bool, error\)](<#Client.ResolvePR>)
@@ -64,7 +65,7 @@ func (c *Client) CommitURL(sha string) string
 CommitURL implements backend.Backend.
 
 <a name="Client.CompareURL"></a>
-### func \(\*Client\) [CompareURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L147>)
+### func \(\*Client\) [CompareURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L153>)
 
 ```go
 func (c *Client) CompareURL(from, to string) string
@@ -73,7 +74,7 @@ func (c *Client) CompareURL(from, to string) string
 CompareURL implements backend.Backend.
 
 <a name="Client.CreateRelease"></a>
-### func \(\*Client\) [CreateRelease](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L168>)
+### func \(\*Client\) [CreateRelease](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L174>)
 
 ```go
 func (c *Client) CreateRelease(context.Context, string, string, string) error
@@ -82,13 +83,22 @@ func (c *Client) CreateRelease(context.Context, string, string, string) error
 CreateRelease implements backend.Backend. Not yet implemented — no ticket covers a GitLab adapter for release\-strategy: pr \(see UpsertReleasePR's own doc comment\).
 
 <a name="Client.GitRemoteURL"></a>
-### func \(\*Client\) [GitRemoteURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L153>)
+### func \(\*Client\) [GitRemoteURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L159>)
 
 ```go
 func (c *Client) GitRemoteURL() string
 ```
 
 GitRemoteURL implements backend.Backend. "oauth2" is GitLab's documented placeholder username for token\-based HTTPS auth.
+
+<a name="Client.PRURL"></a>
+### func \(\*Client\) [PRURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L148>)
+
+```go
+func (c *Client) PRURL(int) string
+```
+
+PRURL implements backend.Backend. Always empty: GitLab writes merge requests as "\!N", so a "\(\#N\)" in commit text refers to an issue.
 
 <a name="Client.Publish"></a>
 ### func \(\*Client\) [Publish](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L87>)
@@ -100,7 +110,7 @@ func (c *Client) Publish(ctx context.Context, tag string) error
 Publish implements backend.Backend: flips the draft's released\_at to now, clearing upcoming\_release.
 
 <a name="Client.ResolveAuthor"></a>
-### func \(\*Client\) [ResolveAuthor](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L176>)
+### func \(\*Client\) [ResolveAuthor](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L182>)
 
 ```go
 func (c *Client) ResolveAuthor(_ context.Context, _ string) (backend.AuthorReference, bool, error)
@@ -127,7 +137,7 @@ func (c *Client) UpsertDraft(ctx context.Context, req backend.UpsertDraftRequest
 UpsertDraft implements backend.Backend, faking a "draft" via GitLab's Upcoming Release mechanism \(see package doc\).
 
 <a name="Client.UpsertReleasePR"></a>
-### func \(\*Client\) [UpsertReleasePR](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L161>)
+### func \(\*Client\) [UpsertReleasePR](<https://github.com/brpaz/draftsman/blob/main/internal/backend/gitlab/gitlab.go#L167>)
 
 ```go
 func (c *Client) UpsertReleasePR(context.Context, backend.UpsertReleasePRRequest) (backend.ReleasePR, error)
