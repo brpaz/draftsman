@@ -39,6 +39,8 @@ release-drafter reads PR titles/labels; draftsman reads commit messages as Conve
 | `tag-template: 'v$RESOLVED_VERSION'` | `tag-format: "v{{version}}"` | Same idea, different placeholder syntax. |
 | `name-template` | *(none)* | draftsman's release title is always the tag — drop any custom title decoration. |
 | `categories: [{ title, label }]` | `categories: [{ type, section }]` | Match each label-based category to its Conventional Commit type. Common mapping: `feature`/`enhancement` → `feat`, `fix`/`bug`/`bugfix` → `fix`, `documentation`/`docs` → `docs`, `performance` → `perf`. **Confirm this mapping with the user** for anything not in this common set — don't guess silently. |
+| `categories[].collapse-after` | `categories[].collapse-after` | Same meaning. A custom `template` has to use `.Collapsed` for it to apply. |
+| `breaking` label category | `breaking-section: Breaking Changes` | A top-level key, not a category: commits marked `!` or with a `BREAKING CHANGE:` footer move into this section, listed first. |
 | `exclude-labels: ['skip-changelog']` | `skip-changelog-trailer: Skip-Changelog` (footer trailer) **or** a `[skip changelog]` tag anywhere in the commit message | Behavior change: this moves from a GitHub label to a commit-message marker. Mention both options — the tag form works in a single `git commit -m` without needing a footer. |
 | `version-resolver` (label → major/minor/patch) | *(automatic)* | draftsman computes the bump itself from commit types (breaking → major, `feat` → minor, else → patch) — drop this section entirely, no config needed. |
 | `autolabeler` | *(none)* | draftsman doesn't label PRs. Drop this section; confirm nothing downstream (e.g. a separate workflow) depends on the labels it was applying. |

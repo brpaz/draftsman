@@ -34,7 +34,12 @@ const (
 
 {{end}}{{range .Packages}}{{if .Name}}# {{.Name}}{{if .SuggestedVersion}} ({{.SuggestedVersion}}){{end}}
 {{end}}{{range .Sections}}## {{.Name}}
-{{range .Entries}}- {{if .Breaking}}**💥 BREAKING:** {{end}}{{.Description}}{{if .PR}} ({{if .PR.Link}}[#{{.PR.Number}}]({{.PR.Link}}){{else}}#{{.PR.Number}}{{end}}){{end}} by {{if .AuthorRef}}[@{{.AuthorRef.Login}}]({{.AuthorRef.ProfileURL}}){{else}}{{.Author}}{{end}} ({{if .CommitURL}}[{{.ShortSHA}}]({{.CommitURL}}){{else}}{{.ShortSHA}}{{end}})
+{{if .Collapsed}}<details>
+<summary>{{len .Entries}} changes</summary>
+
+{{end}}{{range .Entries}}- {{if .Breaking}}**💥 BREAKING:** {{end}}{{.Description}}{{if .PR}} ({{if .PR.Link}}[#{{.PR.Number}}]({{.PR.Link}}){{else}}#{{.PR.Number}}{{end}}){{end}} by {{if .AuthorRef}}[@{{.AuthorRef.Login}}]({{.AuthorRef.ProfileURL}}){{else}}{{.Author}}{{end}} ({{if .CommitURL}}[{{.ShortSHA}}]({{.CommitURL}}){{else}}{{.ShortSHA}}{{end}})
+{{end}}{{if .Collapsed}}
+</details>
 {{end}}
 {{end}}{{if .Name}}{{if .CompareURL}}
 **Full Changelog**: {{.CompareURL}}
@@ -55,6 +60,9 @@ type Category struct {
 	Type    string `yaml:"type"`
 	Scope   string `yaml:"scope"`
 	Section string `yaml:"section"`
+	// CollapseAfter collapses the Section in the default template once it
+	// holds more than this many Entries. Zero never collapses.
+	CollapseAfter int `yaml:"collapse-after"`
 }
 
 // Package maps a path prefix to a monorepo package name. A commit is
@@ -83,10 +91,13 @@ type Config struct {
 	// (StrategyDraft, default) and the version-bump release PR model
 	// (StrategyPR) — orthogonal to Mode: any combination of the two is
 	// valid.
-	ReleaseStrategy      string     `yaml:"release-strategy"`
-	Categories           []Category `yaml:"categories"`
-	Packages             []Package  `yaml:"packages"`
-	SkipChangelogTrailer string     `yaml:"skip-changelog-trailer"`
+	ReleaseStrategy string     `yaml:"release-strategy"`
+	Categories      []Category `yaml:"categories"`
+	// BreakingSection, when set, moves every breaking Entry out of its
+	// category's section into this one, listed first.
+	BreakingSection      string    `yaml:"breaking-section"`
+	Packages             []Package `yaml:"packages"`
+	SkipChangelogTrailer string    `yaml:"skip-changelog-trailer"`
 	// TagFormat locates the previous release tag and, in multi mode
 	// (ticket 06+), the {{package}} placeholder scopes it per Package. In
 	// single mode {{package}} is accepted but unused.
@@ -168,6 +179,9 @@ func Load(path string, required bool) (*Config, error) {
 		// order it wants — a partial merge can't express reordering
 		// unambiguously when only some types are overridden.
 		cfg.Categories = overrides.Categories
+	}
+	if overrides.BreakingSection != "" {
+		cfg.BreakingSection = overrides.BreakingSection
 	}
 	if len(overrides.Packages) > 0 {
 		cfg.Packages = overrides.Packages

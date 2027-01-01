@@ -31,6 +31,11 @@
           "section": {
             "type": "string",
             "description": "Changelog section heading this type/scope rule is grouped under."
+          },
+          "collapse-after": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Collapse the section in the default template once it holds more than this many entries. 0 or omitted never collapses."
           }
         }
       },
@@ -38,6 +43,10 @@
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" }
       ]
+    },
+    "breaking-section": {
+      "type": "string",
+      "description": "Section heading for breaking changes. When set, breaking commits move from their category's section into this one, listed first."
     },
     "packages": {
       "type": "array",
