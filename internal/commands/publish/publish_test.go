@@ -37,6 +37,7 @@ func (f *fakeBackend) Publish(_ context.Context, tag string) error {
 }
 
 func (f *fakeBackend) CommitURL(string) string          { return "" }
+func (f *fakeBackend) PRURL(int) string                 { return "" }
 func (f *fakeBackend) CompareURL(string, string) string { return "" }
 
 func (f *fakeBackend) ResolveAuthor(context.Context, string) (backend.AuthorReference, bool, error) {

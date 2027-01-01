@@ -207,6 +207,11 @@ func TestCommitURL_UsesBaseURLAsWebRoot(t *testing.T) {
 	require.Equal(t, "https://codeberg.org/brpaz/draftsman/commit/abc123", client.CommitURL("abc123"))
 }
 
+func TestPRURL_UsesBaseURLAsWebRoot(t *testing.T) {
+	client := forgejo.New("https://codeberg.org/", "brpaz", "draftsman", "test-token")
+	require.Equal(t, "https://codeberg.org/brpaz/draftsman/pulls/42", client.PRURL(42))
+}
+
 func TestCompareURL_UsesBaseURLAsWebRoot(t *testing.T) {
 	client := forgejo.New("https://codeberg.org/", "brpaz", "draftsman", "test-token")
 	require.Equal(t, "https://codeberg.org/brpaz/draftsman/compare/v1.0.0...v1.1.0", client.CompareURL("v1.0.0", "v1.1.0"))

@@ -64,6 +64,11 @@ type Backend interface {
 	// adapter was constructed with — no API call, always succeeds.
 	CommitURL(sha string) string
 
+	// PRURL returns the web URL of PR number, for references extracted from
+	// commit text that carry no URL. Empty when the number does not identify
+	// a PR on this backend.
+	PRURL(number int) string
+
 	// CompareURL returns the web URL for diffing from..to (tag or ref
 	// names) on this backend's hosting UI. Pure string formatting, like
 	// CommitURL — no API call, always succeeds.

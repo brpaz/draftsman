@@ -19,7 +19,7 @@ Package backend defines the interface every git hosting adapter \(GitHub, GitLab
 
 
 <a name="FormatGitRemoteURL"></a>
-## func [FormatGitRemoteURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/backend.go#L105>)
+## func [FormatGitRemoteURL](<https://github.com/brpaz/draftsman/blob/main/internal/backend/backend.go#L110>)
 
 ```go
 func FormatGitRemoteURL(webBaseURL, username, token, path string) string
@@ -40,7 +40,7 @@ type AuthorReference struct {
 ```
 
 <a name="Backend"></a>
-## type [Backend](<https://github.com/brpaz/draftsman/blob/main/internal/backend/backend.go#L47-L97>)
+## type [Backend](<https://github.com/brpaz/draftsman/blob/main/internal/backend/backend.go#L47-L102>)
 
 Backend is implemented identically by every git hosting adapter.
 
@@ -64,6 +64,11 @@ type Backend interface {
     // hosting UI. Pure string formatting from the repo coordinates the
     // adapter was constructed with — no API call, always succeeds.
     CommitURL(sha string) string
+
+    // PRURL returns the web URL of PR number, for references extracted from
+    // commit text that carry no URL. Empty when the number does not identify
+    // a PR on this backend.
+    PRURL(number int) string
 
     // CompareURL returns the web URL for diffing from..to (tag or ref
     // names) on this backend's hosting UI. Pure string formatting, like

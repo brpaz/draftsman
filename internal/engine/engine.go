@@ -383,6 +383,9 @@ func processCommit(ctx context.Context, be backend.Backend, c git.Commit, cfg *c
 		}
 	}
 	if ok {
+		if pr.Link == "" && be != nil {
+			pr.Link = be.PRURL(pr.Number)
+		}
 		entry.PR = &pr
 		// GitHub's squash suffix is part of the Conventional Commit
 		// description text itself (e.g. "add login page (#42)") — strip

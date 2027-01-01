@@ -143,6 +143,12 @@ func (c *Client) CommitURL(sha string) string {
 	return fmt.Sprintf("%s/%s/-/commit/%s", c.baseURL, c.projectPath, sha)
 }
 
+// PRURL implements backend.Backend. Always empty: GitLab writes merge
+// requests as "!N", so a "(#N)" in commit text refers to an issue.
+func (c *Client) PRURL(int) string {
+	return ""
+}
+
 // CompareURL implements backend.Backend.
 func (c *Client) CompareURL(from, to string) string {
 	return fmt.Sprintf("%s/%s/-/compare/%s...%s", c.baseURL, c.projectPath, from, to)

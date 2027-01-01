@@ -106,6 +106,11 @@ func (c *Client) CommitURL(sha string) string {
 	return fmt.Sprintf("%s/%s/%s/commit/%s", c.baseURL, c.owner, c.repo, sha)
 }
 
+// PRURL implements backend.Backend.
+func (c *Client) PRURL(number int) string {
+	return fmt.Sprintf("%s/%s/%s/pulls/%d", c.baseURL, c.owner, c.repo, number)
+}
+
 // CompareURL implements backend.Backend.
 func (c *Client) CompareURL(from, to string) string {
 	return fmt.Sprintf("%s/%s/%s/compare/%s...%s", c.baseURL, c.owner, c.repo, from, to)

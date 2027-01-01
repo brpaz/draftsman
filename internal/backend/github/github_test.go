@@ -307,6 +307,11 @@ func TestCommitURL_IsGitHubWebLink(t *testing.T) {
 	require.Equal(t, "https://github.com/brpaz/draftsman/commit/abc123", client.CommitURL("abc123"))
 }
 
+func TestPRURL_IsGitHubWebLink(t *testing.T) {
+	client := github.New("brpaz", "draftsman", "test-token", github.WithBaseURL("https://example.invalid"))
+	require.Equal(t, "https://github.com/brpaz/draftsman/pull/42", client.PRURL(42))
+}
+
 func TestCompareURL_IsGitHubWebLink(t *testing.T) {
 	client := github.New("brpaz", "draftsman", "test-token", github.WithBaseURL("https://example.invalid"))
 	require.Equal(t, "https://github.com/brpaz/draftsman/compare/v1.0.0...v1.1.0", client.CompareURL("v1.0.0", "v1.1.0"))

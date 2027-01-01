@@ -54,9 +54,8 @@ func Parse(message string) (parsed ParsedCommit, ok bool) {
 // PRReference is a pull/merge request number resolved directly from commit
 // message text (see ADR-0001). Link is only populated when the text itself
 // carried a full URL (Gitea/Forgejo's "Reviewed-on:" trailer) — GitHub's
-// "(#N)" squash suffix carries no URL, so Link stays empty for that form;
-// a canonical link for it comes from the live API lookup (ticket 08), not
-// from guessing a URL out of thin air here.
+// "(#N)" squash suffix carries no URL, so Link stays empty for that form
+// and the caller builds it from the backend's repo coordinates.
 type PRReference struct {
 	Number int
 	Link   string
