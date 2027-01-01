@@ -52,6 +52,15 @@ type Entry struct {
 type Section struct {
 	Name    string
 	Entries []Entry
+	// CollapseAfter is the configured limit for this Section, zero when
+	// there is none.
+	CollapseAfter int
+}
+
+// Collapsed reports whether the Section holds more Entries than its
+// configured limit.
+func (s Section) Collapsed() bool {
+	return s.CollapseAfter > 0 && len(s.Entries) > s.CollapseAfter
 }
 
 // PackagePlan is one Package's sectioned Entries. Name is empty when
@@ -122,7 +131,7 @@ func Compute(ctx context.Context, repoPath string, cfg *config.Config, be backen
 		return nil, fmt.Errorf("invalid tag-format: %w", err)
 	}
 
-	sectionOrder := resolveSectionOrder(cfg.Categories)
+	sectionOrder := resolveSectionOrder(cfg)
 
 	var plan *Plan
 	if cfg.Mode == config.ModeMulti {
@@ -174,7 +183,7 @@ func RenderPlan(tmplText string, plan *Plan, footer bool) (string, error) {
 
 // computeSingle computes one repo-wide Plan, sectioned by Package (if
 // configured) but versioned as a single unit.
-func computeSingle(ctx context.Context, repoPath string, cfg *config.Config, be backend.Backend, format *version.Format, sectionOrder []string) (*Plan, error) {
+func computeSingle(ctx context.Context, repoPath string, cfg *config.Config, be backend.Backend, format *version.Format, sectionOrder []Section) (*Plan, error) {
 	since, previous, hasPrevious, err := latestMatchingTag(ctx, repoPath, format)
 	if err != nil {
 		return nil, fmt.Errorf("finding previous release tag: %w", err)
@@ -238,7 +247,7 @@ func computeSingle(ctx context.Context, repoPath string, cfg *config.Config, be 
 // (filtered to commits touching that Package), and its own suggested
 // version. Packages with no release-worthy Entries in their own range are
 // omitted, same as computeSingle's empty-section skip.
-func computeMulti(ctx context.Context, repoPath string, cfg *config.Config, be backend.Backend, format *version.Format, sectionOrder []string) (*Plan, error) {
+func computeMulti(ctx context.Context, repoPath string, cfg *config.Config, be backend.Backend, format *version.Format, sectionOrder []Section) (*Plan, error) {
 	plan := &Plan{}
 
 	for _, pkg := range cfg.Packages {
@@ -279,12 +288,12 @@ func computeMulti(ctx context.Context, repoPath string, cfg *config.Config, be b
 		}
 
 		var sections []Section
-		for _, name := range sectionOrder {
-			entries := bySection[name]
-			if len(entries) == 0 {
+		for _, section := range sectionOrder {
+			section.Entries = bySection[section.Name]
+			if len(section.Entries) == 0 {
 				continue
 			}
-			sections = append(sections, Section{Name: name, Entries: entries})
+			sections = append(sections, section)
 		}
 		if len(sections) == 0 {
 			continue
@@ -346,6 +355,9 @@ func processCommit(ctx context.Context, be backend.Backend, c git.Commit, cfg *c
 	section, known := matchCategory(cfg.Categories, parsed.Type, parsed.Scope)
 	if !known {
 		section = otherSection
+	}
+	if parsed.Breaking && cfg.BreakingSection != "" {
+		section = cfg.BreakingSection
 	}
 
 	entry := Entry{
@@ -433,22 +445,34 @@ func latestMatchingTag(ctx context.Context, repoPath string, format *version.For
 	return tag, v, hasPrevious, nil
 }
 
-// resolveSectionOrder returns the section display order: each configured
-// Category's Section, first-seen (declaration order), with "Other"
-// appended last if not already present.
-func resolveSectionOrder(categories []config.Category) []string {
-	order := make([]string, 0, len(categories)+1)
-	seen := make(map[string]bool, len(categories)+1)
+// resolveSectionOrder returns the sections, still without Entries, in
+// display order: the breaking section if configured, then each configured
+// Category's Section, first-seen (declaration order), with "Other" appended
+// last if not already present. A Section shared by several Categories takes
+// the first CollapseAfter set among them.
+func resolveSectionOrder(cfg *config.Config) []Section {
+	var order []Section
+	index := make(map[string]int)
 
-	for _, c := range categories {
-		if !seen[c.Section] {
-			seen[c.Section] = true
-			order = append(order, c.Section)
+	add := func(name string, collapseAfter int) {
+		i, seen := index[name]
+		if !seen {
+			i = len(order)
+			index[name] = i
+			order = append(order, Section{Name: name})
+		}
+		if order[i].CollapseAfter == 0 {
+			order[i].CollapseAfter = collapseAfter
 		}
 	}
-	if !seen[otherSection] {
-		order = append(order, otherSection)
+
+	if cfg.BreakingSection != "" {
+		add(cfg.BreakingSection, 0)
 	}
+	for _, c := range cfg.Categories {
+		add(c.Section, c.CollapseAfter)
+	}
+	add(otherSection, 0)
 
 	return order
 }
@@ -539,7 +563,7 @@ func matchesPackage(file, path string, packages []config.Package) bool {
 // declaration order when packages are configured (single implicit package
 // otherwise), each with its sections in sectionOrder, skipping any package
 // or section left with zero Entries.
-func buildPackagePlans(packages []config.Package, byPackage map[string]map[string][]Entry, sectionOrder []string) []PackagePlan {
+func buildPackagePlans(packages []config.Package, byPackage map[string]map[string][]Entry, sectionOrder []Section) []PackagePlan {
 	names := []string{""}
 	if len(packages) > 0 {
 		names = make([]string, len(packages))
@@ -552,12 +576,12 @@ func buildPackagePlans(packages []config.Package, byPackage map[string]map[strin
 	for _, name := range names {
 		sections := byPackage[name]
 		var pkgSections []Section
-		for _, sectionName := range sectionOrder {
-			entries := sections[sectionName]
-			if len(entries) == 0 {
+		for _, section := range sectionOrder {
+			section.Entries = sections[section.Name]
+			if len(section.Entries) == 0 {
 				continue
 			}
-			pkgSections = append(pkgSections, Section{Name: sectionName, Entries: entries})
+			pkgSections = append(pkgSections, section)
 		}
 		if len(pkgSections) == 0 {
 			continue

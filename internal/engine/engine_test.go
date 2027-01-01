@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -752,4 +753,44 @@ func TestCompute_NoLinkedAccount_FallsBackToPlainAuthorName(t *testing.T) {
 	require.Nil(t, entry.AuthorRef)
 	require.NotEmpty(t, entry.Author, "falls back to the commit's git author name")
 	require.Contains(t, plan.Rendered, "by "+entry.Author)
+}
+
+func TestCompute_BreakingSection_MovesBreakingEntriesToTop(t *testing.T) {
+	dir := newRepo(t)
+	commitMessage(t, dir, "feat: add login page", 0)
+	commitMessage(t, dir, "feat!: remove deprecated endpoint", 1)
+	commitMessage(t, dir, "wip!: drop old storage", 2)
+
+	cfg := config.Default()
+	cfg.BreakingSection = "Breaking Changes"
+
+	plan, err := engine.Compute(context.Background(), dir, cfg, nil)
+	require.NoError(t, err)
+
+	sections := soleSections(t, plan)
+	require.Len(t, sections, 2)
+	require.Equal(t, "Breaking Changes", sections[0].Name)
+	require.Len(t, sections[0].Entries, 2, "breaking commits move regardless of their type")
+	require.Equal(t, "Features", sections[1].Name)
+	require.Len(t, sections[1].Entries, 1)
+}
+
+func TestCompute_CollapseAfter_WrapsOnlyLongerSections(t *testing.T) {
+	dir := newRepo(t)
+	commitMessage(t, dir, "feat: one", 0)
+	commitMessage(t, dir, "fix: two", 1)
+	commitMessage(t, dir, "fix: three", 2)
+
+	cfg := config.Default()
+	cfg.Categories = []config.Category{
+		{Type: "feat", Section: "Features", CollapseAfter: 1},
+		{Type: "fix", Section: "Bug Fixes", CollapseAfter: 1},
+	}
+
+	plan, err := engine.Compute(context.Background(), dir, cfg, nil)
+	require.NoError(t, err)
+
+	require.Equal(t, 1, strings.Count(plan.Rendered, "<details>"), "a section at the limit stays expanded")
+	require.Contains(t, plan.Rendered, "## Bug Fixes\n<details>\n<summary>2 changes</summary>\n\n- three")
+	require.Contains(t, plan.Rendered, "\n\n</details>")
 }

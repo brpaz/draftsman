@@ -110,3 +110,20 @@ func writeFile(t *testing.T, path, content string) {
 	t.Helper()
 	require.NoError(t, os.WriteFile(path, []byte(content), 0o644))
 }
+
+func TestLoad_ReadsBreakingSectionAndCollapseAfter(t *testing.T) {
+	path := filepath.Join(t.TempDir(), ".draftsman.yml")
+	require.NoError(t, os.WriteFile(path, []byte(`
+breaking-section: Breaking Changes
+categories:
+  - type: feat
+    section: Features
+    collapse-after: 5
+`), 0o644))
+
+	cfg, err := config.Load(path, true)
+	require.NoError(t, err)
+
+	require.Equal(t, "Breaking Changes", cfg.BreakingSection)
+	require.Equal(t, 5, cfg.Categories[0].CollapseAfter)
+}

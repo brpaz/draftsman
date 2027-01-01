@@ -30,6 +30,12 @@ categories:
   - type: chore
     scope: deps
     section: Dependency Updates
+    # Render the section inside <details> once it holds more entries.
+    collapse-after: 5
+
+# Section for breaking commits, listed first. Unset keeps them in their
+# category's section, marked inline.
+breaking-section: Breaking Changes
 
 # Path-prefix -> package name, for monorepos. A commit touching files under
 # more than one prefix gets entries in every matching package.

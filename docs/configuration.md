@@ -67,6 +67,26 @@ categories:
     section: Bug Fixes
 ```
 
+### `collapse-after`
+
+```yaml
+categories:
+  - type: chore
+    scope: deps
+    section: 🧩 Dependency Updates
+    collapse-after: 5
+```
+
+A section holding more than `collapse-after` entries is rendered inside a `<details>` block. `0` (the default) never collapses. When several rules share a section, the first value set applies.
+
+## `breaking-section`
+
+```yaml
+breaking-section: 💥 Breaking Changes
+```
+
+Commits marked breaking (`!` or a `BREAKING CHANGE:` footer) move from their category's section into this one, listed first. Unset by default: breaking entries stay in their category's section with an inline marker.
+
 ## `packages`
 
 ```yaml
@@ -148,7 +168,12 @@ Overrides the built-in Go [`text/template`](https://pkg.go.dev/text/template) us
 
 {{end}}{{range .Packages}}{{if .Name}}# {{.Name}}{{if .SuggestedVersion}} ({{.SuggestedVersion}}){{end}}
 {{end}}{{range .Sections}}## {{.Name}}
-{{range .Entries}}- {{if .Breaking}}**💥 BREAKING:** {{end}}{{.Description}}{{if .PR}} ({{if .PR.Link}}[#{{.PR.Number}}]({{.PR.Link}}){{else}}#{{.PR.Number}}{{end}}){{end}} by {{if .AuthorRef}}[@{{.AuthorRef.Login}}]({{.AuthorRef.ProfileURL}}){{else}}{{.Author}}{{end}} ({{if .CommitURL}}[{{.ShortSHA}}]({{.CommitURL}}){{else}}{{.ShortSHA}}{{end}})
+{{if .Collapsed}}<details>
+<summary>{{len .Entries}} changes</summary>
+
+{{end}}{{range .Entries}}- {{if .Breaking}}**💥 BREAKING:** {{end}}{{.Description}}{{if .PR}} ({{if .PR.Link}}[#{{.PR.Number}}]({{.PR.Link}}){{else}}#{{.PR.Number}}{{end}}){{end}} by {{if .AuthorRef}}[@{{.AuthorRef.Login}}]({{.AuthorRef.ProfileURL}}){{else}}{{.Author}}{{end}} ({{if .CommitURL}}[{{.ShortSHA}}]({{.CommitURL}}){{else}}{{.ShortSHA}}{{end}})
+{{end}}{{if .Collapsed}}
+</details>
 {{end}}
 {{end}}{{if .Name}}{{if .CompareURL}}
 **Full Changelog**: {{.CompareURL}}
@@ -182,6 +207,7 @@ The root template value is a `Plan`. `{{.Packages}}`, `{{.Sections}}`, and `{{.E
 | `{{.Sections}}` | `[]Section` | Single mode: top-level sections. Also reachable per-Package via `{{.Packages}}[].Sections` in multi mode. |
 | `{{.Sections}}[].Name` | string | Section heading, from `categories[].section` in config (or the built-in "Other" bucket). |
 | `{{.Sections}}[].Entries` | `[]Entry` | Changelog entries in this section. |
+| `{{.Sections}}[].Collapsed` | bool | Whether the section holds more entries than its [`collapse-after`](#collapse-after). A custom template has to use it for collapsing to apply. |
 | `{{.Entries}}[].Description` | string | The commit's Conventional Commit subject line. |
 | `{{.Entries}}[].Type` | string | The commit's Conventional Commit type, e.g. `feat`, `fix`. |
 | `{{.Entries}}[].Scope` | string | The commit's Conventional Commit scope, if any (empty string otherwise). |
