@@ -3,12 +3,12 @@
 # =============================
 # --- Global Build Arguments ---
 # =============================
-ARG GO_VERSION=1.25.4
+ARG GO_VERSION=1.27.5
 
 # ==============================
 # --- Dependencies Stage ---
 # ==============================
-FROM golang:${GO_VERSION}-alpine3.22@sha256:d3f0cf7723f3429e3f9ed846243970b20a2de7bae6a5b66fc5914e228d831bbb AS dependencies
+FROM golang:${GO_VERSION}-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS dependencies
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # ==============================
 # --- Builder Stage ---
 # ==============================
-FROM golang:${GO_VERSION}-alpine3.22@sha256:d3f0cf7723f3429e3f9ed846243970b20a2de7bae6a5b66fc5914e228d831bbb AS builder
+FROM golang:${GO_VERSION}-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
 
 ARG TARGETPLATFORM
 ARG BUILD_DATE
@@ -54,7 +54,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # ==============================
 # --- Development Stage ---
 # ==============================
-FROM golang:${GO_VERSION}-alpine3.22@sha256:d3f0cf7723f3429e3f9ed846243970b20a2de7bae6a5b66fc5914e228d831bbb AS development
+FROM golang:${GO_VERSION}-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS development
 
 ARG GID=1000
 ARG UID=1000
